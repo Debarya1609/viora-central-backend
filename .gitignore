@@ -1,0 +1,38 @@
+# -------- Python --------
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+
+# -------- Virtual Environment --------
+venv/
+.env/
+.env.*
+
+# -------- Environment / Secrets --------
+*.env
+*.key
+*.pem
+
+# -------- Logs --------
+*.log
+
+# -------- OS Files --------
+.DS_Store
+Thumbs.db
+
+# -------- IDE / Editor --------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# -------- Database / Local files --------
+*.sqlite3
+
+# -------- Tests / Cache --------
+.pytest_cache/
+.coverage
+htmlcov/
