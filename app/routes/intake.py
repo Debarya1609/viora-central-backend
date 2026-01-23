@@ -8,32 +8,39 @@ def daily_intake():
     """
     Basic daily check-in intake.
 
-    Expected JSON:
+    For now this endpoint simply acknowledges a generic check-in.
+    It does NOT feed into the Gemini health assistant yet.
+
+    Expected JSON (all fields optional for now):
       {
-        "patient_id": "123",        # recommended
-        "symptoms": [...],
-        "mood": "okay",
-        "medications": [...]
+        "patient_id": "123",         # optional
+        "symptoms": [...],           # optional
+        "mood": "okay",              # optional
+        "medications": [...]         # optional
       }
     """
     data = request.get_json(silent=True) or {}
 
-    if not isinstance(data, dict) or not data:
+    if not isinstance(data, dict):
         return jsonify({"error": "Invalid payload"}), 400
 
-    required = ["symptoms", "mood", "medications"]
-    missing = [field for field in required if field not in data]
+    # Make everything optional for this version
+    symptoms = data.get("symptoms") or []
+    mood = data.get("mood") or "unknown"
+    medications = data.get("medications") or []
 
-    if missing:
-        return jsonify({"error": f"Missing fields: {missing}"}), 400
-
-    # Later we will add:
+    # Later:
     # - persist this intake
-    # - optionally call /analysis/analyze in the background
+    # - optionally call /analysis/analyze or /doctor/ask-nurse in the background
 
     return jsonify(
         {
             "status": "received",
-            "next": "central_analysis",
+            "summary": {
+                "symptoms_count": len(symptoms),
+                "mood": mood,
+                "medications_count": len(medications),
+            },
+            "next": "central_analysis_planned",
         }
     ), 200

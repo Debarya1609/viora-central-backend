@@ -36,3 +36,21 @@ def validation_error(missing_fields: list[str]) -> Tuple[Any, int]:
         status_code=400,
         details={"missing": missing_fields},
     )
+
+
+def ai_unavailable_error() -> Tuple[Any, int]:
+    """
+    Optional helper for when the central AI (Gemini) is down or rate-limited.
+    """
+    return error(
+        "AI service temporarily unavailable",
+        status_code=503,
+        details={
+            "reason": "ai_unavailable",
+            "message": (
+                "The health assistant is temporarily unavailable or has reached its "
+                "usage limit. Please try again later or contact a healthcare professional "
+                "directly if you have urgent concerns."
+            ),
+        },
+    )

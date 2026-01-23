@@ -22,15 +22,12 @@ def classify_risk(raw_input: Dict[str, Any]) -> str:
     mood: str = str(clinical_signals.get("mental_state", "")).lower()
     days_post_discharge = raw_input.get("days_post_discharge")
 
-    # Red‑flag physical symptoms → HIGH risk
     if "chest pain" in symptoms or "shortness of breath" in symptoms:
         return "HIGH"
 
-    # Very early post‑discharge + concerning mood → MEDIUM
     if mood in ["anxious", "depressed"]:
         return "MEDIUM"
 
-    # Optional: if very early post‑discharge, bump LOW → MEDIUM
     if isinstance(days_post_discharge, (int, float)) and days_post_discharge <= 2:
         return "MEDIUM"
 

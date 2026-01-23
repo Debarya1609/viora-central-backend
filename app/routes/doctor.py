@@ -25,43 +25,43 @@ def patient_detail(patient_id):
 @doctor_bp.route("/ask-nurse", methods=["POST"])
 def ask_nurse():
     """
-    Main endpoint your Viora backend/app will call for nurse chat.
+    Main endpoint your Viora backend/app will call for the health assistant.
 
-    Expected JSON:
+    Expected JSON (current version):
       {
-        "patient_id": "123",
-        "message": "I have chest pain",
-        "symptoms": [...],
-        "mood": "anxious",
-        "days_post_discharge": 3,
-        ...
+        "message": "What are the treatments for fever?",
+        "symptoms": [...],          # optional
+        "mood": "anxious",          # optional
+        "days_post_discharge": 3    # optional, not required
       }
+
+    The assistant provides general health information only,
+    not diagnosis or prescriptions.
     """
     data = request.get_json(silent=True) or {}
 
-    patient_id = data.get("patient_id")
-    message = data.get("message")
+    message = (data.get("message") or "").strip()
 
-    if not patient_id or not message:
-        return jsonify({"error": "patient_id and message are required"}), 400
+    if not message:
+        return jsonify({"error": "message is required"}), 400
 
     try:
-        # Run central AI pipeline (signals, risk, escalation, safety)
+        # Run central AI pipeline (signals, risk, escalation, safety).
+        # For this version it works on question + optional symptoms/mood only.
         ai_result = run_central_ai_pipeline(data)
 
-        # Turn pipeline output into a chat-style response
         risk_level = ai_result.get("risk_level", "LOW")
         counselling = generate_response(risk_level, ai_result)
 
         response_payload = {
-            "patient_id": patient_id,
+            # patient_id is optional / may be None in this generic mode
+            "patient_id": data.get("patient_id"),
             "risk_level": risk_level,
             "clinical_signals": ai_result.get("clinical_signals"),
             "ai_explanation": ai_result.get("ai_explanation"),
             "confidence": ai_result.get("confidence"),
             "escalation": ai_result.get("escalation"),
             "safety_flags": ai_result.get("safety_flags"),
-            # keep key for future use; may be None if not set upstream
             "disclaimer": ai_result.get("disclaimer"),
             "counselling": counselling,  # { message, tone }
         }
@@ -73,7 +73,7 @@ def ask_nurse():
         return (
             jsonify(
                 {
-                    "error": "Failed to process nurse request",
+                    "error": "Failed to process health assistant request",
                     "details": "ask_nurse_pipeline_error",
                 }
             ),

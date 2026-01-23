@@ -1,20 +1,22 @@
-# app/__init__.py
-
 import os
+from dotenv import load_dotenv
 from flask import Flask, jsonify
 from flask_cors import CORS
 
-from app.db.postgres import conn  
+from app.db.postgres import conn
 from app.services.config import get_settings
 from app.routes.analysis import analysis_bp
 from app.routes.doctor import doctor_bp
 from app.routes.intake import intake_bp
 
+# Load environment variables from .env file FIRST
+load_dotenv()
+
 
 def create_app() -> Flask:
     app = Flask(__name__)
 
-    # Load basic config / secrets if you want to surface them to Flask
+    # Load config from environment
     settings = get_settings()
     app.config["ENV"] = settings.ENV
 
@@ -34,7 +36,8 @@ def create_app() -> Flask:
                 cur.execute("SELECT 1")
                 _ = cur.fetchone()
             db_status = "ok"
-        except Exception:
+        except Exception as e:
+            print(f"DB health check failed: {e}")
             db_status = "error"
 
         return jsonify(
